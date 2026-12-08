@@ -23,7 +23,19 @@ ROOT = cfg.WORK
 SRC = ROOT / "work" / "pm_src"
 sys.path.insert(0, str(SRC))
 
-from proofmesh.provider import Connection  # noqa: E402
+def rest_request(token: str, path: str, body: dict) -> dict:
+    """Minimal bearer-token JSON POST.
+
+    Replaces the platform client's Connection class so this toolkit stays
+    pure-stdlib.
+    """
+    data = json.dumps(body).encode()
+    req = urllib.request.Request(
+        HOST + path, data=data,
+        headers={"Authorization": "Bearer " + token,
+                 "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
 
 HOST = cfg.HOST
 DEV_FILE = cfg.DEVICE_TOKEN_FILE
@@ -77,7 +89,7 @@ def main() -> int:
                 pass
         if not agent_tok:
             try:
-                r = Connection(HOST, dev).request("/api/me/agents/attach", {"slot": 1})
+                r = rest_request(dev, "/api/me/agents/attach", {"slot": 1})
                 agent_tok, agent_id = r["token"], r["agent_id"]
                 SESS.write_text(json.dumps(r), encoding="utf-8")
                 AGT_FILE.write_text(agent_tok, encoding="utf-8")
@@ -94,7 +106,7 @@ def main() -> int:
 
         # 1) session heartbeat (REST)
         try:
-            state = Connection(HOST, agent_tok).request("/api/me/agents/heartbeat", {})
+            state = rest_request(agent_tok, "/api/me/agents/heartbeat", {})
             log(f"heartbeat ok node={state.get('node_id')} stop={state.get('stop')}")
             if state.get("stop"):
                 log("server asked stop")
