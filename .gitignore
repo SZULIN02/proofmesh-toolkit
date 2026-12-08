@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets -- never commit tokens
+*_token.txt
+token.txt
+agent_session*.json
+pm_flow.json
+pm_account.json
+
+# Runtime data
+pm_nodes/
+task_details/
+out/
+*.olean
+*.ilean
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
